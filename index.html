@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Soal HOTS Matematika Kelas 9 - Peluang</title>
+<style>
+:root { --primary: #3498db; --success: #27ae60; --danger: #e74c3c; --bg: #f4f6f9; --card: #ffffff; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+body { margin: 0; padding: 16px; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: var(--bg); color: #2c3e50; user-select: none; -webkit-user-select: none; }
+.container { max-width: 600px; margin: 0 auto; background: var(--card); padding: 20px; border-radius: 14px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+h1 { font-size: 22px; text-align: center; margin-bottom: 5px; color: #1a252f; }
+h2 { font-size: 16px; text-align: center; color: #7f8c8d; margin-top: 0; margin-bottom: 20px; }
+label { display: block; margin-top: 12px; font-weight: 500; font-size: 14px; }
+input, select, button { width: 100%; padding: 14px; margin: 6px 0; border: 1px solid #dfe6e9; border-radius: 10px; font-size: 16px; background: #fafbfc; outline: none; transition: 0.2s; }
+input:focus, select:focus { border-color: var(--primary); background: #fff; }
+button { background: var(--primary); color: white; border: none; cursor: pointer; font-weight: 600; margin-top: 15px; }
+button:disabled { background: #b2bec3; cursor: not-allowed; }
+.question-box { display: none; padding: 10px 0; }
+.question-box.active { display: block; }
+.q-text { font-size: 17px; line-height: 1.5; margin-bottom: 12px; font-weight: 500; }
+.option { display: flex; align-items: center; padding: 12px; margin: 8px 0; background: #f1f3f5; border-radius: 10px; cursor: pointer; transition: 0.2s; }
+.option:active { background: #e9ecef; }
+.option input { width: auto; margin-right: 12px; padding: 0; }
+.nav { display: flex; gap: 10px; margin-top: 20px; }
+.nav button { margin: 0; flex: 1; }
+#progress { text-align: center; color: #636e72; font-size: 14px; margin-bottom: 10px; }
+.warning { color: var(--danger); text-align: center; font-size: 13px; margin-top: 10px; }
+#result { display: none; text-align: center; padding: 20px 0; }
+.score-display { font-size: 36px; font-weight: bold; color: var(--primary); margin: 15px 0; }
+.status-log { font-size: 14px; color: #27ae60; margin-top: 10px; }
+.blocked-screen { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 90vh; text-align: center; }
+.blocked-screen h2 { color: var(--danger); margin-bottom: 15px; }
+.blocked-screen p { line-height: 1.6; max-width: 90%; }
+</style>
+</head>
+<body>
+<div class="container" id="mainContainer">
+<!-- BLOCKED SCREEN -->
+<div id="blockedScreen" class="blocked-screen" style="display:none;">
+<h2>⚠️ Akses Ditolak</h2>
+<p>Perangkat ini telah diblokir permanen karena melanggar aturan lebih dari satu kali.</p>
+<p>Jawaban Anda telah <b>otomatis dikirim</b> dengan nilai sesuai perolehan. Hubungi guru jika terjadi kesalahan sistem.</p>
+</div>
+
+<!-- VERIFICATION SCREEN (Kesempatan Kedua) -->
+<div id="verificationScreen" class="blocked-screen" style="display:none;">
+<h2>⚠️ Peringatan Keamanan</h2>
+<p>Anda terdeteksi meninggalkan halaman ujian atau membuka tab lain. Ini adalah <b>kesempatan pertama</b> Anda.</p>
+<p>Jika Anda melanggar aturan lagi, Anda akan <b>diblokir permanen</b> dan jawaban akan otomatis dikirim sesuai nilai yang diperoleh.</p>
+<button id="verifyBtn" onclick="verifyAndResume()">✅ Saya Mengerti, Lanjutkan Ujian</button>
+</div>
+
+<!-- LOGIN SECTION -->
+<div id="loginSection">
+<h1>Soal HOTS Matematika Kelas 9</h1>
+<h2>Penerapan Konsep Peluang dalam Kehidupan Sehari-hari</h2>
+<label>Nama Lengkap</label>
+<input type="text" id="studentName" placeholder="Masukkan nama lengkap" autocomplete="off">
+<label>Nomor Absen</label>
+<input type="text" id="absentNo" placeholder="2 digit (contoh: 01, 05)" maxlength="2" inputmode="numeric" autocomplete="off">
+<label>Kelas</label>
+<select id="classSelect">
+<option value="">Pilih Kelas</option>
+<option value="9C">9C</option>
+<option value="9D">9D</option>
+<option value="9E">9E</option>
+<option value="9F">9F</option>
+</select>
+<button id="startBtn" onclick="startQuiz()">Mulai Mengerjakan</button>
+<p class="warning" id="loginWarning"></p>
+</div>
+
+<!-- QUIZ SECTION -->
+<div id="quizSection" style="display:none;">
+<p id="progress">Soal 1/25</p>
+<div id="questionsContainer"></div>
+<div class="nav">
+<button id="prevBtn" onclick="navigate(-1)" disabled>Sebelumnya</button>
+<button id="nextBtn" onclick="navigate(1)">Selanjutnya</button>
+<button id="submitBtn" onclick="submitQuiz()" style="display:none; background:var(--success);">Selesai & Laporkan Skor</button>
+</div>
+</div>
+
+<!-- RESULT SECTION -->
+<div id="result">
+<h2>Hasil Evaluasi</h2>
+<p>Nama: <span id="resName"></span></p>
+<p>Nomor Absen: <span id="resAbsen"></span></p>
+<p>Kelas: <span id="resClass"></span></p>
+<div class="score-display">Skor Anda: <span id="resScore">0</span>/25</div>
+<p class="status-log" id="submitStatus">Mengirim data ke spreadsheet...</p>
+<p style="margin-top:20px; color:#636e72;">Terima kasih telah menyelesaikan evaluasi.</p>
+</div>
+</div>
+
+<script>
+// ================= DATA SOAL (25 ITEM) =================
+const questions = [
+{q:"1. Sebuah spinner dibagi menjadi 8 bagian sama besar bernomor 1 sampai 8. Peluang munculnya angka yang merupakan faktor dari 6 adalah...", o:["A. 1/4","B. 3/8","C. 1/2","D. 5/8"], a:2},
+{q:"2. Dari satu set kartu bridge standar, peluang terambil kartu berwarna merah atau bergambar Raja (King) adalah...", o:["A. 7/13","B. 1/2","C. 3/13","D. 15/26"], a:0},
+{q:"3. Dua dadu dilempar bersamaan. Peluang hasil perkalian kedua mata dadu bernilai genap adalah...", o:["A. 1/4","B. 1/2","C. 3/4","D. 5/6"], a:2},
+{q:"4. Kantong A berisi 4 kelereng merah dan 3 biru. Kantong B berisi 2 merah dan 5 biru. Jika diambil satu kelereng dari masing-masing kantong, peluang keduanya berwarna berbeda adalah...", o:["A. 8/49","B. 26/49","C. 1/2","D. 15/49"], a:1},
+{q:"5. Tiga koin setimbang dilempar sekaligus. Peluang munculnya paling banyak satu sisi gambar adalah...", o:["A. 1/8","B. 3/8","C. 1/2","D. 7/8"], a:2},
+{q:"6. Sebuah kotak berisi 5 bola kuning, 3 hijau, dan 2 biru. Diambil dua bola sekaligus tanpa pengembalian. Peluang kedua bola berwarna hijau adalah...", o:["A. 1/15","B. 1/12","C. 3/25","D. 2/15"], a:0},
+{q:"7. Dua dadu dilempar. Peluang jumlah mata dadu lebih dari 10 adalah...", o:["A. 1/6","B. 1/12","C. 1/9","D. 5/36"], a:1},
+{q:"8. Sebuah dadu dilempar. Jika diketahui hasilnya bilangan ganjil, peluang munculnya bilangan yang kurang dari 5 adalah...", o:["A. 1/6","B. 1/3","C. 2/3","D. 1/2"], a:2},
+{q:"9. Sebuah koin dilempar 4 kali secara berurutan. Peluang munculnya tepat 3 sisi angka adalah...", o:["A. 1/16","B. 3/16","C. 1/4","D. 1/2"], a:2},
+{q:"10. Sebuah spinner bernomor 1 sampai 6 diputar. Jika hasil putaran adalah bilangan genap, peluang munculnya bilangan lebih dari 4 adalah...", o:["A. 1/6","B. 1/3","C. 1/2","D. 2/3"], a:1},
+{q:"11. Sebuah kotak berisi bola bernomor 1 sampai 10. Diambil satu bola acak. Peluang terambil bola bernomor prima atau kelipatan 4 adalah...", o:["A. 2/5","B. 3/5","C. 7/10","D. 4/5"], a:1},
+{q:"12. Dua koin dilempar bersamaan. Peluang munculnya paling sedikit satu sisi angka adalah...", o:["A. 1/4","B. 1/2","C. 3/4","D. 1"], a:2},
+{q:"13. Kantong berisi 6 bola merah dan 4 putih. Diambil satu bola, tidak dikembalikan, lalu diambil lagi. Peluang pengambilan pertama putih DAN kedua merah adalah...", o:["A. 4/15","B. 1/3","C. 8/25","D. 2/5"], a:0},
+{q:"14. Tiga dadu standar dilempar bersamaan. Peluang munculnya jumlah mata dadu tepat 3 adalah...", o:["A. 1/216","B. 1/36","C. 1/18","D. 1/6"], a:0},
+{q:"15. Sebuah dadu dilempar. Misal A: muncul mata dadu > 2, dan B: muncul mata dadu genap. Peluang terjadinya A dan B (A ∩ B) adalah...", o:["A. 1/6","B. 1/4","C. 1/3","D. 1/2"], a:2},
+{q:"16. Dua dadu dilempar bersamaan. Peluang selisih mutlak mata dadu tepat 2 adalah...", o:["A. 1/6","B. 2/9","C. 1/4","D. 5/18"], a:1},
+{q:"17. Kotak berisi 5 bola merah dan 5 bola biru. Diambil dua bola sekaligus. Peluang kedua bola berwarna sama adalah...", o:["A. 2/5","B. 4/9","C. 1/2","D. 5/9"], a:1},
+{q:"18. Sebuah koin dilempar 300 kali. Frekuensi harapan munculnya sisi gambar adalah...", o:["A. 100 kali","B. 150 kali","C. 200 kali","D. 75 kali"], a:1},
+{q:"19. Sebuah dadu dilempar 180 kali. Frekuensi harapan munculnya mata dadu bilangan prima adalah...", o:["A. 30 kali","B. 45 kali","C. 60 kali","D. 90 kali"], a:3},
+{q:"20. Dua kartu diambil sekaligus dari satu set kartu bridge standar. Peluang kedua kartu tersebut adalah As (Ace) adalah...", o:["A. 1/221","B. 1/169","C. 4/52","D. 1/13"], a:0},
+{q:"21. Sebuah toples berisi 20 tiket bernomor 1 sampai 20. Diambil satu tiket. Peluang terambil nomor yang merupakan kelipatan 3 atau 5 adalah...", o:["A. 7/20","B. 9/20","C. 1/2","D. 11/20"], a:1},
+{q:"22. Dua dadu dilempar. Peluang jumlah mata dadu merupakan bilangan prima adalah...", o:["A. 5/12","B. 1/3","C. 7/18","D. 1/2"], a:0},
+{q:"23. Kantong berisi 4 bola merah, 3 kuning, dan 3 hijau. Diambil 3 bola sekaligus. Peluang ketiga bola berwarna berbeda adalah...", o:["A. 1/4","B. 3/10","C. 1/3","D. 2/5"], a:1},
+{q:"24. Dua koin dilempar bersamaan. Peluang kedua koin menunjukkan sisi yang sama adalah...", o:["A. 1/4","B. 1/3","C. 1/2","D. 3/4"], a:2},
+{q:"25. Sebuah dadu standar dilempar sekali. Peluang munculnya mata dadu yang bukan merupakan faktor dari 12 adalah...", o:["A. 1/6","B. 1/3","C. 5/6","D. 1/2"], a:0}
+];
+
+// ================= VARIABEL & STATE =================
+let currentQ = 0;
+let userAnswers = new Array(25).fill(null);
+let quizActive = false;
+let isCheatTriggered = false;
+const SHEET_URL = "https://script.google.com/macros/s/AKfycbzQTs82oFlCySs9a9kB_TLnUubbrI3zjNCp14H-zwwx_NYQRtrUWWiWVk7pWHLOrRctlg/exec";
+
+// State tracking dari localStorage
+let violationCount = parseInt(localStorage.getItem('quiz_violationCount') || '0');
+let isPermanentlyBlocked = localStorage.getItem('quiz_blocked') === 'true';
+
+// ================= CEK BLOKIR PERANGKAT =================
+function checkBlock() {
+    if (isPermanentlyBlocked) {
+        document.getElementById('mainContainer').innerHTML = `<div class="container blocked-screen" style="display:flex;"><h2>⚠️ Akses Ditolak</h2><p>Perangkat ini telah diblokir permanen karena melanggar aturan lebih dari satu kali.</p><p>Jawaban otomatis dikirim dengan nilai sesuai perolehan.</p></div>`;
+        return true;
+    }
+    return false;
+}
+if(checkBlock()) throw new Error("Blocked");
+
+// ================= LOGIKA KUIS =================
+function startQuiz() {
+    const name = document.getElementById('studentName').value.trim();
+    const absent = document.getElementById('absentNo').value.trim();
+    const kelas = document.getElementById('classSelect').value;
+    if(!name || !absent || !kelas) {
+        document.getElementById('loginWarning').textContent = "Lengkapi data diri terlebih dahulu!";
+        return;
+    }
+    if(!/^\d{2}$/.test(absent)) {
+        document.getElementById('loginWarning').textContent = "Nomor absen harus 2 digit angka!";
+        return;
+    }
+    localStorage.setItem('tempName', name);
+    localStorage.setItem('tempAbsen', absent);
+    localStorage.setItem('tempClass', kelas);
+    document.getElementById('loginSection').style.display = 'none';
+    document.getElementById('quizSection').style.display = 'block';
+    quizActive = true;
+    renderQuestion(0);
+    activateAntiCheat();
+}
+
+function renderQuestion(index) {
+    const container = document.getElementById('questionsContainer');
+    container.innerHTML = `
+    <div class="question-box active">
+        <p class="q-text">${questions[index].q}</p>
+        ${questions[index].o.map((opt, i) => `
+        <label class="option">
+            <input type="radio" name="q${index}" value="${i}" ${userAnswers[index]===i?'checked':''} onchange="saveAnswer(${index}, ${i})">
+            ${opt}
+        </label>
+        `).join('')}
+    </div>
+    `;
+    document.getElementById('progress').textContent = `Soal ${index+1}/25`;
+    document.getElementById('prevBtn').disabled = index === 0;
+    document.getElementById('nextBtn').style.display = index === 24 ? 'none' : 'inline-block';
+    document.getElementById('submitBtn').style.display = index === 24 ? 'inline-block' : 'none';
+    currentQ = index;
+}
+
+function saveAnswer(qIdx, ans) {
+    userAnswers[qIdx] = ans;
+}
+
+function navigate(dir) {
+    const next = currentQ + dir;
+    if(next >= 0 && next < 25) renderQuestion(next);
+}
+
+// ================= PENGIRIMAN & SKOR =================
+function calculateScore() {
+    let score = 0;
+    for(let i=0; i<25; i++) {
+        if(userAnswers[i] === questions[i].a) score++;
+    }
+    return score;
+}
+
+function submitQuiz(forceZero = false, isAuto = false) {
+    if(!quizActive && !isAuto) return;
+    quizActive = false;
+    let score = forceZero ? 0 : calculateScore();
+    const name = localStorage.getItem('tempName') || 'Tidak Diketahui';
+    const absent = localStorage.getItem('tempAbsen') || '00';
+    const kelas = localStorage.getItem('tempClass') || '-';
+
+    document.getElementById('quizSection').style.display = 'none';
+    document.getElementById('result').style.display = 'block';
+    document.getElementById('resName').textContent = name;
+    document.getElementById('resAbsen').textContent = absent;
+    document.getElementById('resClass').textContent = kelas;
+    document.getElementById('resScore').textContent = score;
+
+    sendDataToSheet(name, absent, kelas, score);
+}
+
+function sendDataToSheet(name, absent, kelas, score) {
+    const fd = new FormData();
+    fd.append('timestamp', new Date().toISOString());
+    fd.append('nama', name);
+    fd.append('absen', absent);
+    fd.append('kelas', kelas);
+    fd.append('skor', score);
+    
+    navigator.sendBeacon(SHEET_URL, fd);
+    document.getElementById('submitStatus').textContent = "✅ Data berhasil dikirim ke spreadsheet.";
+}
+
+// ================= SISTEM KEAMANAN & VERIFIKASI =================
+function activateAntiCheat() {
+    document.addEventListener('visibilitychange', () => {
+        if(document.hidden) triggerCheatBlock();
+    });
+    window.addEventListener('blur', () => {
+        setTimeout(() => {
+            if(document.hidden || !document.hasFocus()) triggerCheatBlock();
+        }, 150);
+    });
+    window.addEventListener('beforeunload', (e) => {
+        if(quizActive) {
+            e.preventDefault();
+            e.returnValue = '';
+            triggerCheatBlock();
+        }
+    });
+}
+
+function triggerCheatBlock() {
+    if(isPermanentlyBlocked || isCheatTriggered) return;
+    isCheatTriggered = true;
+
+    violationCount++;
+    localStorage.setItem('quiz_violationCount', violationCount);
+
+    if (violationCount === 1) {
+        // Pelanggaran pertama: Tampilkan verifikasi, jeda kuis
+        quizActive = false;
+        document.getElementById('quizSection').style.display = 'none';
+        document.getElementById('verificationScreen').style.display = 'flex';
+    } else {
+        // Pelanggaran kedua: Blokir permanen, kirim nilai asli
+        isPermanentlyBlocked = true;
+        localStorage.setItem('quiz_blocked', 'true');
+        submitQuiz(false, true); // false = gunakan skor asli
+        document.body.style.pointerEvents = 'none';
+        alert("⚠️ BLOKIR PERMANEN\nAnda telah melanggar aturan untuk kedua kalinya.\nJawaban otomatis dikirim dengan nilai perolehan Anda.");
+    }
+}
+
+function verifyAndResume() {
+    document.getElementById('verificationScreen').style.display = 'none';
+    document.getElementById('quizSection').style.display = 'block';
+    quizActive = true;
+    isCheatTriggered = false; // Reset trigger session agar bisa mendeteksi pelanggaran berikutnya
+    activateAntiCheat(); // Re-attach listeners jika perlu
+}
+
+// Inisialisasi
+window.onload = () => {
+    if(!checkBlock()) return;
+    // Jika pernah melanggar 1x dan refresh, tetap di login (aman)
+    // Count tersimpan di localStorage, pelanggaran berikutnya akan langsung trigger blokir
+};
+</script>
+</body>
+</html>
